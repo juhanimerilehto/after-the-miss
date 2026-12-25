@@ -1,0 +1,137 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage[round]{natbib}
+\usepackage[colorlinks,allcolors=blue]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\input{tables/numbers.tex}
+% Marks a source known so far only from its abstract or bibliographic record. Delete the mark once the source has been read in full.
+\newcommand{\nf}{\textsuperscript{\dag}}
+
+\title{After the Miss: Does a Failed Squat\\Carry Over to the Bench Press?}
+\author{Juhani Merilehto\\[2pt]
+\small University of Turku, Faculty of Technology\\
+\small University of Vaasa, School of Management
+\and Samuli Oja\\[2pt]
+\small Jamk University of Applied Sciences,\\
+\small School of Health and Social Studies, Likes}
+\date{Technical report, exploratory stage. Draft of 25 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Lifters who miss their last squat are less likely to make the next lift on the platform, the bench press opener. That may be a setback that carries over, or simply a bad day that affects both lifts. We separate the two with a control taken from the future: the last deadlift, which comes after the bench press and cannot influence it. Among \NLifters{} lifters in the public OpenPowerlifting archive (2012--2019), a missed last squat goes with a change of \EarlyReg{} percentage points in making the bench opener, after regression adjustment (95\% interval \EarlyRegCi). A missed last deadlift goes with \LateReg{} points, although it has not happened yet. The difference, \DiffReg{} points (\DiffRegCi), is what a carry-over effect could explain; four estimators put it between \DiffUn{} and \DiffTab. In simulations with a known answer, the comparison without the control reports a carry-over effect of about 1.7 points when none exists, and rich adjustment, including a tabular foundation model, does not remove it. The control does, provided that form on the day weighs equally on all lifts. The results are exploratory; 70\% of lifters remain locked for a preregistered confirmation.
+\end{abstract}
+
+\section{Introduction}
+A powerlifting meet consists of three squats, three bench presses and three deadlifts, in that order. A lifter who has just missed the last squat has only a short while to regroup before the first bench press. Does the miss follow the lifter to the bench?
+
+The raw numbers suggest that it does, but they cannot settle the question. A lifter who slept badly, cut too much weight or carries an injury is more likely to miss both lifts, without the first miss causing the second. Studies of streaks in sport face the same problem. In chess, \citet{kalwij2025} found that a clear raw association between past and current success vanished once a natural experiment removed the confounding. In powerlifting, \citet{howells2022} linked the selection and success of squat attempts to the final result, and \citet{coker2018}\nf{} found that success in the second squat attempt predicts success in the third.\footnote{A dagger (\nf) marks a source consulted so far only through its abstract or bibliographic record.} We know of no study that separates carry-over between lifts from form on the day, although our literature search was not systematic.
+
+Our approach uses the order of the lifts. The last deadlift comes after the bench press, so missing it cannot affect the bench. If a missed deadlift nevertheless goes with a missed bench opener, the link must come from something shared, such as form on the day. In epidemiology, this is known as a negative control \citep{lipsitch2010}\nf.
+
+\paragraph{Status of the evidence.} All results come from an exploration sample. They were produced before registration and will inform the confirmatory plan. Nothing here has been tested on the locked 70\% of lifters.
+
+\section{Data}
+OpenPowerlifting collects published meet results and places them in the public domain \citep{openpowerlifting}. We use the export of 19 December 2026 and keep full meets (squat, bench press and deadlift) in raw equipment from 2012 to 2019 with an opening attempt on record in all three lifts. A fixed hash of the lifter's name assigns 30\% of lifters to exploration, and a second hash picks one meet per lifter. Earlier meets, back to 2005, are used only to compute a lifter's previous best and number of meets. We keep lifters who attempted all three squats, the first bench press and the third deadlift. This leaves \NLifters{} lifters, one meet each. The last squat was missed by 34.9\%, the last deadlift by 34.6\%, and the bench opener was made by 90.8\%.
+
+\section{Methods}
+\subsection{Two misses and their difference}
+Let $\hat\tau_{\text{squat}}$ be the estimated effect of missing the last squat on making the bench opener, and $\hat\tau_{\text{deadlift}}$ the same quantity for missing the last deadlift. The first mixes carry-over with shared form; the second can only reflect shared form. Their difference
+\begin{equation}
+\hat\Delta=\hat\tau_{\text{squat}}-\hat\tau_{\text{deadlift}}
+\label{eq:diff}
+\end{equation}
+estimates carry-over under two assumptions: that shared form links the bench opener equally strongly to both misses, and that the result of the bench opener does not itself change the later deadlift.
+
+\subsection{Estimators}
+Each effect is estimated in four ways.
+\begin{description}
+\item[Unadjusted.] The plain difference between the two groups.
+\item[Regression.] Logistic regression for the miss and for yes/no outcomes, ridge regression otherwise, with spline terms for every feature.
+\item[Boosting.] Gradient-boosted trees with 120 rounds.
+\item[TabICLv2.] A pretrained tabular foundation model with default settings, which reads the training half as context and is not trained on our data \citep{qu2026}\nf.
+\end{description}
+The last three enter the same two-fold cross-fitted, doubly robust estimator \citep{bang2005,chernozhukov2018}\nf. The features are sex, age, body weight, year, country group, drug-tested status, number of earlier meets, success of the first two squats, the step to the last squat, squat and bench weights relative to body weight, to each other and to the lifter's previous best, and the ratio of the deadlift to the squat opener. The 95\% interval of $\hat\Delta$ takes into account that both effects come from the same lifters.
+
+\subsection{Simulation with a known answer}
+We keep the real records and make up the results in \SimReps{} repetitions of 15\,000 lifters. In \emph{bad day only}, a hidden form score shifts the chances in all three lifts equally, and the squat has no effect on the bench. In \emph{carry-over only}, a missed squat changes the chance of making the bench opener by \CarryTruth{} points on average, and there is no hidden form. In \emph{both}, the two operate together, with a true effect of \BothTruth{} points. The hidden score is not available to any estimator.
+
+\section{Results}
+\subsection{Part of the link is a bad day, part of it is not}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/after_the_miss.png}
+\caption{\textbf{A missed squat predicts a missed bench opener better than a missed deadlift does.} (a) Bench openers made, by the result of the last squat, which comes before the bench press, and the last deadlift, which comes after it. (b) The two links after adjustment, and their difference. Bars in a and b are 95\% intervals. (c) Error of the estimated carry-over in \SimReps{} simulated datasets per scenario. Marks are medians and bars span the middle 90\% of repetitions.}
+\label{fig:main}
+\end{figure}
+
+After a successful last squat, \SqMade\% of lifters make the bench opener; after a miss, \SqMiss\% do (Figure~\ref{fig:main}a). By the result of the later deadlift, the shares are \DlMade\% and \DlMiss\%. The link to the deadlift is therefore weaker but clearly present, which shows that the squat comparison alone cannot be read as an effect.
+
+The adjusted estimates tell the same story (Table~\ref{tab:effects}). The difference between the two links is \DiffReg{} points with regression, \DiffBo{} with boosting and \DiffTab{} with TabICLv2. All four intervals exclude zero. Compared with a usual success rate of about 92\%, the possible carry-over is small.
+
+\begin{table}[t]
+\centering
+\caption{Change in the share of bench openers made (percentage points), with 95\% intervals. The difference is the estimate of carry-over.}
+\label{tab:effects}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Method & Missed last squat & Missed last deadlift & Difference\\
+\midrule
+\input{tables/effects.tex}
+\end{tabular}
+\end{table}
+
+\subsection{Known-answer test}
+\begin{table}[t]
+\centering
+\caption{Error of the estimated carry-over in the simulation, \SimReps{} repetitions, in percentage points. RMSE is the root mean squared error, worst the largest absolute error, and coverage the share of 95\% intervals that contain the truth (\%).}
+\label{tab:sim}
+\small
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Missed squat alone} & \multicolumn{4}{c}{Difference to the later miss}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-9}
+Scenario & Method & Bias & RMSE & Coverage & Bias & RMSE & Worst & Coverage\\
+\midrule
+\input{tables/simulation.tex}
+\end{tabular}
+\end{table}
+
+When a bad day is the only cause, the squat comparison reports a carry-over of \BadEarlyReg{} to \BadEarlyUn{} points that does not exist (Table~\ref{tab:sim}). Adjustment for the lifter's record does not help, whatever the method, because form on the day is not in the record. Subtracting the link to the later deadlift brings the bias close to zero in all three scenarios, with TabICLv2 furthest off at \CarryDiffTab{} points in one of them. The price is a wider spread.
+
+TabICLv2 performs worst. Its average error is small, but in a few repetitions it misses by up to \BothWorstTab{} points, and its intervals cover the truth in only 77--88\% of repetitions. The simpler methods never miss by more than about 3 points.
+
+\section{Discussion}
+Roughly half of the apparent effect of a missed squat is matched by a miss that has not happened yet. The other half, 1.4 to 2.1 points, is compatible with a real carry-over: disappointment, fatigue from a hard failed attempt, or a more cautious or hurried warm-up. The data cannot tell these apart. In practical terms, a missed squat is weak evidence about the bench press. Nearly nine out of ten lifters make their opener anyway.
+
+The simulation carries a general lesson. More flexible adjustment is no remedy for a confounder that was never recorded, and a well-chosen control can do more than a better model.
+
+\subsection*{Limitations}
+\begin{itemize}
+\item The results are exploratory and unregistered.
+\item Form may drift during the day. If it links the bench press more closely to the squat than to the deadlift, which is performed later and uses different muscles, the difference in Equation~\eqref{eq:diff} is not zero even without carry-over. The simulation assumes equal links and does not test this.
+\item A missed bench opener could itself affect the last deadlift. That would strengthen the control link and make the carry-over look too small.
+\item Lifters can lower the bench opener after a bad squat. The adjusted estimates hold the opener's weight fixed and so exclude this route, while the unadjusted ones include it.
+\item The control was changed during exploration. The first version swapped the roles of the same two lifts and asked whether the bench opener ``affects'' the earlier squat. That mirrors the main comparison by construction and tests nothing, so the later deadlift replaced it.
+\item Lifters who passed the last squat or deadlift are excluded. Some pass because of injury or poor form.
+\end{itemize}
+
+\section{Reproducibility and ethics}
+The repository contains the code, the result files behind every estimate and a script that writes this report's tables from them. The split between exploration and confirmation is a deterministic hash, so it can be verified. Computations ran on one NVIDIA RTX~4070 with PyTorch 2.16.0 and \texttt{tabicl} 2.2.1.
+
+The archive holds public competition results under lifters' names. Names were used only to split the sample, to select one meet per lifter and to look up earlier results. Results are reported for groups, and no person-level data are redistributed. The research is non-commercial. Analysis code and text were drafted with the assistance of an AI system (Claude, Anthropic); the authors are responsible for the content.
+\setlength{\bibsep}{4pt}
+{\small
+\bibliographystyle{plainnat}
+\bibliography{references}}
+\end{document}
