@@ -44,3 +44,22 @@ for w, name, ww in (("bad day", "Bad day only", "Bad"), ("carry-over", "Carry-ov
 (T / "simulation.tex").write_text("\n".join(L[:-1]) + END)
 v["SimReps"] = int(t.reps.min())
 save_numbers(v)
+
+
+# the rehearsal of the registered analysis (src/confirm.py --rehearsal), run on the exploration sample
+q = pd.read_csv(R / "confirm_rehearsal.csv")
+
+
+def plan(name, quantity, d=1, f=1, share=0.3, **where):
+    """Estimate, interval, and the half-width expected in the locked sample, which is (1 - share) / share times as large."""
+    w = q[q.quantity == quantity]
+    for k, x in where.items(): w = w[w[k] == x]
+    w = w.iloc[0]; half = f * (w.hi - w.lo) / 2 * np.sqrt(share / (1 - share))
+    p[name], p[name + "Ci"], p[name + "Half"], p[name + "Power"] = num(f * w.estimate, d), f"{num(f * w.lo, d)} to {num(f * w.hi, d)}", num(half, d), num(half * 2.8 / 1.96, d)
+
+
+p = {}
+plan("PlanDiff", "H1 difference (carry-over)", method="boosting"); plan("PlanTab", "H1 difference (carry-over)", method="TabICL"); plan("PlanSecond", "H1 second check: mean difference, first and second attempts")
+for k, n in (("One", "first"), ("Two", "second")):
+    plan(f"Sq{k}", f"missed {n} squat"); plan(f"Dl{k}", f"missed {n} deadlift"); plan(f"Df{k}", f"difference, {n} attempts")
+with open(T / "numbers.tex", "a") as h: h.write("".join(f"\\newcommand{{\\{k}}}{{{x}}}\n" for k, x in p.items()))

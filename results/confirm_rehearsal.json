@@ -1,0 +1,9 @@
+{
+ "sample": "exploration",
+ "registration": null,
+ "verdicts": {
+  "H1": "not robust: earlier attempts do not show it, so no carry-over is claimed",
+  "H2": "supported: form on the day links the lifts",
+  "H3": "supported"
+ }
+}

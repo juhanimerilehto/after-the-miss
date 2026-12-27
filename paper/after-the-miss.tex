@@ -22,13 +22,13 @@
 \and Samuli Oja\\[2pt]
 \small Jamk University of Applied Sciences,\\
 \small School of Health and Social Studies, Likes}
-\date{Technical report, exploratory stage. Draft of 25 December 2026}
+\date{Technical report, exploratory stage. Draft of 26 December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent Lifters who miss their last squat are less likely to make the next lift on the platform, the bench press opener. That may be a setback that carries over, or simply a bad day that affects both lifts. We separate the two with a control taken from the future: the last deadlift, which comes after the bench press and cannot influence it. Among \NLifters{} lifters in the public OpenPowerlifting archive (2012--2019), a missed last squat goes with a change of \EarlyReg{} percentage points in making the bench opener, after regression adjustment (95\% interval \EarlyRegCi). A missed last deadlift goes with \LateReg{} points, although it has not happened yet. The difference, \DiffReg{} points (\DiffRegCi), is what a carry-over effect could explain; four estimators put it between \DiffUn{} and \DiffTab. In simulations with a known answer, the comparison without the control reports a carry-over effect of about 1.7 points when none exists, and rich adjustment, including a tabular foundation model, does not remove it. The control does, provided that form on the day weighs equally on all lifts. The results are exploratory; 70\% of lifters remain locked for a preregistered confirmation.
+\noindent Lifters who miss their last squat are less likely to make the next lift on the platform, the bench press opener. That may be a setback that carries over, or simply a bad day that affects both lifts. We separate the two with a control taken from the future: the last deadlift, which comes after the bench press and cannot influence it. Among \NLifters{} lifters in the public OpenPowerlifting archive (2012--2019), a missed last squat goes with a change of \EarlyReg{} percentage points in making the bench opener, after regression adjustment (95\% interval \EarlyRegCi). A missed last deadlift goes with \LateReg{} points, although it has not happened yet. The difference, \DiffReg{} points (\DiffRegCi), is what a carry-over effect could explain; four estimators put it between \DiffUn{} and \DiffTab. In simulations with a known answer, the comparison without the control reports a carry-over effect of about 1.7 points when none exists, and rich adjustment, including a tabular foundation model, does not remove it. The control does, provided that form on the day weighs equally on all lifts. A second check gives no support to a carry-over: among first and second attempts, missed squats and missed deadlifts go with the bench opener almost equally (mean difference \PlanSecond{} points, \PlanSecondCi). The results are exploratory; 70\% of lifters remain locked for a preregistered confirmation.
 \end{abstract}
 
 \section{Introduction}
@@ -111,8 +111,18 @@ When a bad day is the only cause, the squat comparison reports a carry-over of \
 
 TabICLv2 performs worst. Its average error is small, but in a few repetitions it misses by up to \BothWorstTab{} points, and its intervals cover the truth in only 77--88\% of repetitions. The simpler methods never miss by more than about 3 points.
 
+\subsection{Earlier attempts do not show a carry-over}
+\label{sec:earlier}
+While preparing the confirmation we added a second check. The same comparison can be made between first attempts, a missed squat opener against a missed deadlift opener, and between second attempts. If missed squats carry over to the bench press, these should show it too.
+
+They do not. A missed first squat goes with \SqOne{} points in making the bench opener and a missed first deadlift with \DlOne, a difference of \DfOne{} (\DfOneCi). For second attempts the values are \SqTwo{} and \DlTwo, a difference of \DfTwo{} (\DfTwoCi). The mean of the two differences is \PlanSecond{} points (\PlanSecondCi). The interval is wide enough to include a carry-over of the size suggested by the last attempts, so this is a failure to confirm and not a refutation. It does mean that the exploration sample gives no robust evidence for a carry-over.
+
+\subsection{The planned confirmation}
+\label{sec:plan}
+The registered analysis will test the difference between last attempts in the locked 70\% of lifters with gradient boosting (H1). A carry-over is claimed only if the mean difference for first and second attempts is also below zero with its whole interval. The expected half-widths are \PlanDiffHalf{} and \PlanSecondHalf{} points, so carry-over effects of \PlanDiffPower{} and \PlanSecondPower{} points would be found with 80\% power. H2 states that the later miss goes with a missed bench opener, which only shared form can explain. We ran the complete script on the exploration sample, and also along the path that will open the locked sample, with exploration data in its place. Both reproduce the estimates of this report, apart from those of TabICLv2, which change slightly because the script shuffles its training rows. Without the link of a registration, the script refuses the locked data.
+
 \section{Discussion}
-Roughly half of the apparent effect of a missed squat is matched by a miss that has not happened yet. The other half, 1.4 to 2.1 points, is compatible with a real carry-over: disappointment, fatigue from a hard failed attempt, or a more cautious or hurried warm-up. The data cannot tell these apart. In practical terms, a missed squat is weak evidence about the bench press. Nearly nine out of ten lifters make their opener anyway.
+Roughly half of the apparent effect of a missed squat is matched by a miss that has not happened yet. The other half, 1.4 to 2.1 points, would be compatible with a real carry-over, such as disappointment or fatigue from a hard failed attempt. But first and second attempts do not show it (Section~\ref{sec:earlier}), and the last squat and the last deadlift may simply differ in what a miss says about the day. We therefore do not claim a carry-over. In practical terms, a missed squat is weak evidence about the bench press. Nearly nine out of ten lifters make their opener anyway.
 
 The simulation carries a general lesson. More flexible adjustment is no remedy for a confounder that was never recorded, and a well-chosen control can do more than a better model.
 
@@ -124,6 +134,7 @@ The simulation carries a general lesson. More flexible adjustment is no remedy f
 \item Lifters can lower the bench opener after a bad squat. The adjusted estimates hold the opener's weight fixed and so exclude this route, while the unadjusted ones include it.
 \item The control was changed during exploration. The first version swapped the roles of the same two lifts and asked whether the bench opener ``affects'' the earlier squat. That mirrors the main comparison by construction and tests nothing, so the later deadlift replaced it.
 \item Lifters who passed the last squat or deadlift are excluded. Some pass because of injury or poor form.
+\item The estimates of TabICLv2 depend on the order of its training rows. Its difference is \DiffTab{} points with rows in file order and \PlanTab{} after shuffling them.
 \end{itemize}
 
 \section{Reproducibility and ethics}
